@@ -16,20 +16,27 @@ public class Main {
             e.printStackTrace();
         }
         
-        HashMap<Integer, Integer> map = new HashMap<>(lines.size());
+        HashMap<Integer, Integer> mapDescending = new HashMap<>(lines.size());
+        HashMap<Integer, Integer> mapAscending = new HashMap<>(lines.size());
         for (String line : lines) {
             int number = Integer.parseInt(line);
-            map.put(number, map.getOrDefault(number, 0) + 1);
+            mapDescending.put(number, mapDescending.getOrDefault(number, 0) + 1);
+            mapAscending.put(number, mapAscending.getOrDefault(number, 0) + 1);
         }
 
         // Sort the map by value in descending order
-        map.entrySet().stream()
-                .sorted((e1, e2) -> e2.getValue().compareTo(e1.getValue()))
+        mapDescending.entrySet().stream()
+                .sorted((e1, e2) -> e2.getValue().compareTo(e1.getValue()));
+                //.forEach(entry -> System.out.println(entry.getKey() + ": " + entry.getValue()));
+
+        // Sort the map by value in ascending order
+        mapAscending.entrySet().stream()
+                .sorted((e1, e2) -> e1.getValue().compareTo(e2.getValue()))
                 .forEach(entry -> System.out.println(entry.getKey() + ": " + entry.getValue()));
 
         // Get the top 3 most frequent numbers
         System.out.println("\nTop 3 most frequent numbers:");
-        List<Integer> topThree = getTopNFrequentNumbers(map, 3);
+        List<Integer> topThree = getTopNFrequentNumbers(mapDescending, 3);
         System.out.println("Top 3: " + topThree);
 
         // Multiply and print out
@@ -39,12 +46,32 @@ public class Main {
         }
         System.out.println("Product of top 3: " + product);
 
+        // Part 2: Get the top 3 least frequent numbers
+        System.out.println("\nTop 3 least frequent numbers:");
+        List<Integer> leastThree = getTopNLeastFrequentNumbers(mapAscending, 3);
+        System.out.println("Least 3: " + leastThree);
+        // Multiply and print out
+        int productLeast = 1;
+        for (int i = 0; i < 3; i++) {
+            productLeast *= leastThree.get(i);
+        }
+        System.out.println("Product of least 3: " + productLeast);
+
     }
 
     // Get the top N most frequent numbers from the map
     public static List<Integer> getTopNFrequentNumbers(HashMap<Integer, Integer> map, int n) {
         return map.entrySet().stream()
                 .sorted((e1, e2) -> e2.getValue().compareTo(e1.getValue()))
+                .limit(n)
+                .map(entry -> entry.getKey())
+                .collect(Collectors.toList());
+    }
+
+    // Get the top N least frequent numbers from the map
+    public static List<Integer> getTopNLeastFrequentNumbers(HashMap<Integer, Integer> map, int n) {
+        return map.entrySet().stream()
+                .sorted((e1, e2) -> e1.getValue().compareTo(e2.getValue()))
                 .limit(n)
                 .map(entry -> entry.getKey())
                 .collect(Collectors.toList());
